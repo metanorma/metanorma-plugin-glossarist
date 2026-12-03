@@ -22,6 +22,8 @@ module Metanorma
       autoload :DocumentCitations,
                "metanorma/plugin/glossarist/document_citations"
       autoload :FieldFilter, "metanorma/plugin/glossarist/field_filter"
+      autoload :LegacyConceptStreams,
+               "metanorma/plugin/glossarist/legacy_concept_streams"
       autoload :Liquid, "metanorma/plugin/glossarist/liquid"
       autoload :LiquidRendering, "metanorma/plugin/glossarist/liquid_rendering"
       autoload :MentionExtractor,

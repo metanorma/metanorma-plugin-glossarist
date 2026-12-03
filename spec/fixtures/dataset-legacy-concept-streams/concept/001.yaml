@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=glossarist-localized-concept-schema.yaml
+---
+data:
+  dates:
+  - date: '2025-07-08T13:05:08.226+08:00'
+    type: accepted
+  id: 001-ENG
+  language_code: eng
+  definition:
+  - content: absorption of specific wavelengths of solar energy
+  terms:
+  - designation: absorption, atmospheric
+    normative_status: preferred
+    type: expression
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: fa8f0eae-f7ea-5771-410b-4c29fe7ed194
+status: valid
+# yaml-language-server: $schema=glossarist-localized-concept-schema.yaml
+---
+data:
+  dates:
+  - date: '2025-07-08T13:05:08.226+08:00'
+    type: accepted
+  id: 001-FRA
+  language_code: fra
+  definition:
+  - content: Absorption de longueurs d'onde spécifiques de l'énergie solaire
+  terms:
+  - designation: absorption atmosphérique
+    normative_status: preferred
+    type: expression
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: 7342e7f1-b7f8-faee-aca2-6e40b50ffdf7
+status: valid
+# yaml-language-server: $schema=glossarist-localized-concept-schema.yaml
+---
+data:
+  dates:
+  - date: '2025-07-08T13:05:08.226+08:00'
+    type: accepted
+  id: 001-DEU
+  language_code: deu
+  terms:
+  - designation: atmosphärische Absorption
+    normative_status: preferred
+    type: expression
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: 3c9e5817-72d4-88bf-b684-058806dd0849
+status: valid
+# yaml-language-server: $schema=glossarist-concept-schema.yaml
+---
+data:
+  identifier: '001'
+  localized_concepts:
+    eng: fa8f0eae-f7ea-5771-410b-4c29fe7ed194
+    fra: 7342e7f1-b7f8-faee-aca2-6e40b50ffdf7
+    deu: 3c9e5817-72d4-88bf-b684-058806dd0849
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: a253ec2e-a2e0-2251-305a-1dd61510817f
+status: valid
