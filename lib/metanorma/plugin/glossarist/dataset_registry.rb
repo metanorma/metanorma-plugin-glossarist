@@ -245,6 +245,10 @@ module Metanorma
         end
 
         def load_store(path)
+          if (concepts = LegacyConceptStreams.load(path))
+            return CachedConceptsStore.new(concepts)
+          end
+
           store = ::Glossarist::GlossaryStore.new
           store.load_directory(path)
           store

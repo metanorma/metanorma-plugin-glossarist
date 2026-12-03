@@ -1,0 +1,35 @@
+---
+data:
+  identifier: '002'
+  localized_concepts:
+    eng: 5a9d3b6f-4a03-5f27-9e1e-7f6f3c7f2b11
+    fra: 9a1a8f3d-1c0e-5b7a-8d2f-3e4f5a6b7c82
+status: valid
+---
+data:
+  dates:
+  - date: '2025-07-08T13:05:08.226+08:00'
+    type: accepted
+  id: 002-ENG
+  language_code: eng
+  terms:
+  - designation: advection
+    normative_status: preferred
+    type: expression
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: 5a9d3b6f-4a03-5f27-9e1e-7f6f3c7f2b11
+status: valid
+---
+data:
+  dates:
+  - date: '2025-07-08T13:05:08.226+08:00'
+    type: accepted
+  id: 002-FRA
+  language_code: fra
+  terms:
+  - designation: advection
+    normative_status: preferred
+    type: expression
+date_accepted: '2025-07-08T13:05:08.226+08:00'
+id: 9a1a8f3d-1c0e-5b7a-8d2f-3e4f5a6b7c82
+status: valid
