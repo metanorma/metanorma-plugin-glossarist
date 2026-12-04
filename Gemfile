@@ -24,7 +24,7 @@ group :test do
   # glossarist 2.14 rides the released relaton 3.1.1 line;
   # released standoc/isodoc still pin relaton-render 1.x — the prerelease
   # line is the first pairing that resolves with glossarist 2.14.
-  gem "metanorma-standoc", "~> 3.5"
+  gem "metanorma-standoc", "~> 3.5.42"
   gem "isodoc", "~> 3.7"
   # 0.7.54+ boots LutamlDataPreprocessor only with the newer lutaml-lml;
   # the spec suite's asciidoctor boot must not regress on plugin loading.
