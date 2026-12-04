@@ -26,9 +26,9 @@ group :test do
   # line is the first pairing that resolves with glossarist 2.14.
   gem "metanorma-standoc", "~> 3.5.42"
   gem "isodoc", "~> 3.7"
-  # 0.7.54+ boots LutamlDataPreprocessor only with the newer lutaml-lml;
-  # the spec suite's asciidoctor boot must not regress on plugin loading.
-  gem "metanorma-plugin-lutaml", "0.7.54"
+  # metanorma-standoc 3.5.24 and later require metanorma-plugin-lutaml
+  # 0.7.74 or newer, so the test bundle rides the current release.
+  gem "metanorma-plugin-lutaml", "~> 0.7.97"
   # added in metanorma-utils 2.0.8.
   gem "metanorma-utils", ">= 2.0.8"
 end
