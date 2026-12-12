@@ -11,24 +11,3 @@ gem "rubocop-rake"
 gem "rubocop-rspec"
 
 gemspec
-
-# spec_helper renders through the metanorma :standoc backend
-# (Asciidoctor.convert with backend: :standoc), which only
-# metanorma-standoc registers — a test-time need. The released gem
-# requires none of it: lib/ needs asciidoctor, glossarist, liquid and
-# metanorma-utils. The release workflow bundles with `without 'test'`,
-# which excludes exactly this group, and `bundle exec rake release`
-# keeps working because the Rakefile loads only bundler/gem_tasks
-# and rspec.
-group :test do
-  # glossarist 2.14 rides the released relaton 3.1.1 line;
-  # released standoc/isodoc still pin relaton-render 1.x — the prerelease
-  # line is the first pairing that resolves with glossarist 2.14.
-  gem "metanorma-standoc", "~> 3.5.42"
-  gem "isodoc", "~> 3.7"
-  # metanorma-standoc 3.5.24 and later require metanorma-plugin-lutaml
-  # 0.7.74 or newer, so the test bundle rides the current release.
-  gem "metanorma-plugin-lutaml", "~> 0.7.97"
-  # added in metanorma-utils 2.0.8.
-  gem "metanorma-utils", ">= 2.0.8"
-end
