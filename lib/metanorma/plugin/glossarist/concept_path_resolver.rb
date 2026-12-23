@@ -12,7 +12,7 @@ module Metanorma
         # Concepts live for the whole preprocessing run: a process-wide
         # cache keyed by concept identity serves every pass.
         def self.resolve_cache
-          @resolve_cache ||= {}
+          Ractor.current[:glossarist_resolve_cache] ||= {}
         end
 
         def resolve(concept, path)
@@ -27,8 +27,8 @@ module Metanorma
         # for every concept: parsing each distinct path once beats
         # re-splitting per resolve call on large vocabularies.
         def self.parsed_parts(path)
-          @parsed_parts ||= {}
-          @parsed_parts[path] ||= parse_parts(path)
+          cache = (Ractor.current[:glossarist_parsed_parts] ||= {})
+          cache[path] ||= parse_parts(path)
         end
 
         def self.parse_parts(path)

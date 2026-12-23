@@ -44,19 +44,21 @@ module Metanorma
             return nil unless shared_stores_enabled?
 
             shared_stores_mutex.synchronize do
-              @shared_stores ||= {}
-              @shared_stores[path] ||= SharedDataset.new(yield)
+              stores = (Ractor.current[:glossarist_shared_stores] ||= {})
+              stores[path] ||= SharedDataset.new(yield)
             end
           end
 
           # Forgets every shared entry. Spec support only: production use
           # keeps the memo for the process lifetime.
           def clear_shared_stores
-            shared_stores_mutex.synchronize { @shared_stores = nil }
+            shared_stores_mutex.synchronize do
+              Ractor.current[:glossarist_shared_stores] = nil
+            end
           end
 
           def shared_stores_mutex
-            @shared_stores_mutex ||= Mutex.new
+            Ractor.current[:glossarist_shared_stores_mutex] ||= Mutex.new
           end
 
           private

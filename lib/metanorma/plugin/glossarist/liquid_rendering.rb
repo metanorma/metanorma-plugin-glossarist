@@ -12,8 +12,8 @@ module Metanorma
         # Liquid::Template is reusable across renders; errors accumulate on
         # the instance, so they are reset per render.
         def self.cached_template(content)
-          @parsed_templates ||= {}
-          @parsed_templates[content] ||= ::Liquid::Template.parse(content)
+          cache = (Ractor.current[:glossarist_parsed_templates] ||= {})
+          cache[content] ||= ::Liquid::Template.parse(content)
         end
 
         def self.render(content, include_paths:, patterns: DEFAULT_PATTERNS,
