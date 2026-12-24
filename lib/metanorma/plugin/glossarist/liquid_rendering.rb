@@ -11,9 +11,16 @@ module Metanorma
         # vocabulary parses the same template thousands of times otherwise.
         # Liquid::Template is reusable across renders; errors accumulate on
         # the instance, so they are reset per render.
+        #
+        # The environment is the plugin's, per Ractor: the tags and filters
+        # registered at load time live on the main Ractor's default
+        # environment only, and a worker's default environment is the bare one
+        # the host hands it (see Liquid::PluginEnvironment).
         def self.cached_template(content)
           cache = (Ractor.current[:glossarist_parsed_templates] ||= {})
-          cache[content] ||= ::Liquid::Template.parse(content)
+          cache[content] ||= ::Liquid::Template.parse(
+            content, environment: Liquid::PluginEnvironment.current
+          )
         end
 
         def self.render(content, include_paths:, patterns: DEFAULT_PATTERNS,

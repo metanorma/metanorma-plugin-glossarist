@@ -20,6 +20,8 @@ module Metanorma
                  "metanorma/plugin/glossarist/liquid/custom_blocks/with_glossarist_context"
         autoload :CustomFilters,
                  "metanorma/plugin/glossarist/liquid/custom_filters"
+        autoload :PluginEnvironment,
+                 "metanorma/plugin/glossarist/liquid/plugin_environment"
       end
     end
   end

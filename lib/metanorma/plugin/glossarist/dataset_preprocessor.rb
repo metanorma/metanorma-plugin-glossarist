@@ -17,6 +17,14 @@ module Metanorma
 
         BIB_ANCHOR_REGEX = /^\*\s*\[\[\[([^,]+)/
 
+        # Asciidoctor reads the processor's class-level config on every
+        # instantiation, and creates it on first read. A worker Ractor may
+        # neither create nor read an unshareable class ivar, so pin it
+        # shareable here, when this file loads in the main Ractor — a host
+        # that seals before this class is first referenced would otherwise
+        # leave it to the first worker to create.
+        Ractor.make_shareable(config)
+
         def initialize(config = {})
           super
           @config = config

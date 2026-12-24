@@ -49,3 +49,19 @@ end
 Metanorma::Plugin::Glossarist::Liquid::PolyfillIndexedAccess.apply!
 Metanorma::Plugin::Glossarist::Liquid::WithGlossaristContext.register!
 Metanorma::Plugin::Glossarist::Liquid::CustomFilters::Filters.register!
+
+# Resolve the plugin's Liquid environment now, in the main Ractor: it builds
+# the strainer template a worker renders through, and building one is a
+# main-Ractor operation (see Liquid::PluginEnvironment). Leaving it to the
+# first render would fire the autoload inside a worker, where it raises.
+Metanorma::Plugin::Glossarist::Liquid::PluginEnvironment
+
+# Liquid memoises each drop's invokable-method whitelist in a class ivar on
+# first invocation, and a worker Ractor may not write one: Liquid renders
+# "Liquid error: internal" instead of the concept. The host's seal primes and
+# freezes that whitelist for every drop that exists when it runs
+# (Metanorma::Compile::RactorSeal.seal_liquid_drops!), so the plugin's drops
+# have to be loaded before the seal does.
+Metanorma::Plugin::Glossarist::Liquid::ManagedConceptDrop
+Metanorma::Plugin::Glossarist::Liquid::ManagedConceptDataDrop
+Metanorma::Plugin::Glossarist::Liquid::LocalizationCollectionDrop

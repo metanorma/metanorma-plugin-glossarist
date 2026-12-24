@@ -50,6 +50,9 @@ Metrics/AbcSize:
     - 'lib/metanorma/plugin/glossarist/concept_filter.rb'
     - 'lib/metanorma/plugin/glossarist/dataset_preprocessor.rb'
     - 'lib/metanorma/plugin/glossarist/template_renderer.rb'
+    # Mirrors Metanorma::Compile::RactorSeal (metanorma/metanorma#1887) walk
+    # for walk; refactoring it would hide the correspondence.
+    - 'spec/support/ractor_host_seal.rb'
 
 # Offense count: 6
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
@@ -60,6 +63,7 @@ Metrics/CyclomaticComplexity:
     - 'lib/metanorma/plugin/glossarist/concept_path_resolver.rb'
     - 'lib/metanorma/plugin/glossarist/dataset_preprocessor.rb'
     - 'lib/metanorma/plugin/glossarist/template_renderer.rb'
+    - 'spec/support/ractor_host_seal.rb'
 
 # Offense count: 15
 # Configuration parameters: CountComments, CountAsOne, AllowedMethods, AllowedPatterns.
@@ -73,6 +77,7 @@ Metrics/PerceivedComplexity:
     - 'lib/metanorma/plugin/glossarist/bibliography_renderer.rb'
     - 'lib/metanorma/plugin/glossarist/concept_filter.rb'
     - 'lib/metanorma/plugin/glossarist/dataset_preprocessor.rb'
+    - 'spec/support/ractor_host_seal.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
