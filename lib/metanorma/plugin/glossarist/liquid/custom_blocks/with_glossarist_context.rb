@@ -5,10 +5,11 @@ module Metanorma
     module Glossarist
       module Liquid
         class WithGlossaristContext < ::Liquid::Block
+          # The tag name the plugin's templates are written in.
+          TAG_NAME = "with_glossarist_context"
+
           def self.register!
-            ::Liquid::Environment.default.register_tag(
-              "with_glossarist_context", self
-            )
+            ::Liquid::Environment.default.register_tag(TAG_NAME, self)
           end
 
           def initialize(tag_name, markup, tokens)
