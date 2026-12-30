@@ -1,0 +1,8 @@
+= Model Frontend Render Bibliography Entry
+:docnumber: 7
+:copyright-year: 2026
+:copyright-holder: Test
+
+[bibliography]
+== Bibliography
+glossarist::render_bibliography_entry[../dataset-glossarist-v2, material entity]

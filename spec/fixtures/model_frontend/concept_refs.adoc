@@ -1,0 +1,8 @@
+= Model Frontend Concept Refs
+:docnumber: 9
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v3
+
+== Terms and definitions
+glossarist::render[ds, parent concept]

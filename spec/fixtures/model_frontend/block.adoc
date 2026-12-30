@@ -1,0 +1,15 @@
+= Model Frontend Block
+:docnumber: 4
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v2
+
+== Terms and definitions
+[glossarist,ds,filter='group=foo;sort_by=term',concepts]
+----
+{% for concept in concepts %}
+==== {{ concept.data.localizations['eng'].data.terms[0].designation }}
+
+{{ concept.data.localizations['eng'].data.definition[0].content }}
+{% endfor %}
+----

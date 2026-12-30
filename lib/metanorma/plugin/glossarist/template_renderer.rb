@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "metanorma-utils"
+
 module Metanorma
   module Plugin
     module Glossarist
