@@ -30,18 +30,23 @@ RSpec.describe "Glossarist model front-end source preprocessing" do
 
   describe Metanorma::Plugin::Glossarist::Model::Document do
     it "resolves a relative path against the given base directory" do
-      doc = described_class.new(
-        attributes: { "docfile" => "/tmp/docs/document.adoc" },
-      )
-      expect(doc.path_resolver.system_path("dataset", "/tmp/docs"))
-        .to eq("/tmp/docs/dataset")
-      expect(doc.path_resolver.system_path("/abs/dataset", "/tmp/docs"))
-        .to eq("/abs/dataset")
+      Dir.mktmpdir do |base|
+        doc = described_class.new(
+          attributes: { "docfile" => File.join(base, "document.adoc") },
+        )
+        expect(doc.path_resolver.system_path("dataset", base))
+          .to eq(File.join(base, "dataset"))
+        absolute = File.join(base, "abs", "dataset")
+        expect(doc.path_resolver.system_path(absolute, base))
+          .to eq(absolute)
+      end
     end
 
     it "reads attributes by name" do
-      doc = described_class.new(attributes: { "docfile" => "/tmp/doc.adoc" })
-      expect(doc.attr("docfile")).to eq("/tmp/doc.adoc")
+      doc = described_class.new(
+        attributes: { "docfile" => File.join(Dir.tmpdir, "doc.adoc") },
+      )
+      expect(doc.attr("docfile")).to eq(File.join(Dir.tmpdir, "doc.adoc"))
     end
   end
 
