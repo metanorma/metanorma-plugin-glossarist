@@ -21,8 +21,7 @@ module Metanorma
 
           # The path resolver surface the plugin's relative_file_path calls:
           # resolve +file+ against +base+, with a relative +base+ taken
-          # against the process working directory (as Asciidoctor's
-          # PathResolver does for a relative docfile).
+          # against the process working directory.
           def path_resolver
             self
           end

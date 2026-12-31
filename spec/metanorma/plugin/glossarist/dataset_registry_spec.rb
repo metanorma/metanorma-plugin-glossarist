@@ -12,13 +12,9 @@ RSpec.describe Metanorma::Plugin::Glossarist::DatasetRegistry do
 
   def document_double
     docfile = File.join(Dir.tmpdir, "test.adoc")
-    resolver = Asciidoctor::PathResolver.new
-    doc = Struct.new(:attributes, :path_resolver).new(
-      { "docfile" => docfile }, resolver
+    Metanorma::Plugin::Glossarist::Model::Document.new(
+      attributes: { "docfile" => docfile },
     )
-    # Warm up the path resolver's internal state
-    resolver.system_path("", File.dirname(docfile))
-    doc
   end
 
   describe "#register" do

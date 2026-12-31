@@ -12,7 +12,7 @@ module Metanorma
         # context's shared attributes by ModelHook), so the directive
         # processor's state — registered datasets, rendered concepts,
         # heading depth, existing bibliography anchors — spans the document
-        # and its includes, as it does in the Asciidoctor front end.
+        # and its includes.
         class Source
           def initialize(document)
             @document = document

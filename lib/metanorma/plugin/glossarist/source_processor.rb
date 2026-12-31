@@ -3,14 +3,12 @@
 module Metanorma
   module Plugin
     module Glossarist
-      # Line-oriented source preprocessing shared by both front ends.
+      # Line-oriented source preprocessing for the model front end.
       #
-      # The Asciidoctor front end drives it through DatasetPreprocessor
-      # (which supplies the Asciidoctor document and reader lines); the
-      # model front end drives it through the Ceradoc before_parse hook
-      # (which supplies a Model::Document and the source text). Nothing in
-      # this class depends on Asciidoctor: it reads only the document
-      # attributes and path resolver that both document contexts expose.
+      # The Ceradoc before_parse hook drives it through ModelHook (which
+      # supplies a Model::Document and the source text). Nothing in this
+      # class depends on Asciidoctor: it reads only the document attributes
+      # and path resolver that the document context exposes.
       class SourceProcessor
         DATASET_ATTR_REGEX = /^:glossarist-dataset:\s*(.*?)$/m
         IMPORT_REGEX = /^glossarist::import\[(.*?)\]$/m
@@ -40,7 +38,6 @@ module Metanorma
           @rendered_concepts = []
           @title_depth = 2
           @existing_bib_anchors = []
-          @seen_glossarist = false
         end
 
         # Expands the directives in +text+ (one document or include file),
@@ -54,17 +51,6 @@ module Metanorma
             !output.end_with?("\n")
 
           "#{output}\n"
-        end
-
-        # Expands the directives in an enumerator/array of lines, returning
-        # the processed text. Used by the Asciidoctor preprocessor, whose
-        # reader already splits the source into lines.
-        def process_lines(lines)
-          prepare_document(lines.to_enum).to_s
-        end
-
-        def seen_glossarist?
-          @seen_glossarist
         end
 
         private
@@ -129,13 +115,11 @@ module Metanorma
         end
 
         def process_dataset_tag(input_lines, liquid_doc, match)
-          @seen_glossarist = true
           @registry.register(@document, match[1])
           liquid_doc.add_raw(prepare_document(input_lines).to_s)
         end
 
         def process_glossarist_block(liquid_doc, input_lines, match)
-          @seen_glossarist = true
           end_mark = input_lines.next
 
           params, template = prepare_glossarist_block_params(match)
@@ -178,7 +162,6 @@ module Metanorma
         end
 
         def process_render_tag(liquid_doc, match)
-          @seen_glossarist = true
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           concept_name = matches[1]
@@ -197,7 +180,6 @@ module Metanorma
         end
 
         def process_import_tag(liquid_doc, match)
-          @seen_glossarist = true
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           options = parse_options(matches[1..])
@@ -218,7 +200,6 @@ module Metanorma
         end
 
         def process_import_sections_tag(liquid_doc, match)
-          @seen_glossarist = true
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           options = parse_options(matches[1..])
@@ -311,7 +292,6 @@ module Metanorma
         end
 
         def process_bibliography(liquid_doc, match)
-          @seen_glossarist = true
           dataset_name = match[1].strip
           concepts = if @rendered_concepts.empty?
                        @registry.resolve_dataset(
@@ -331,7 +311,6 @@ module Metanorma
         end
 
         def process_bibliography_entry(liquid_doc, match)
-          @seen_glossarist = true
           dataset_name, concept_name = match[1].split(",").map(&:strip)
           concept = @registry.find_concept(dataset_name, concept_name, @document)
           return unless concept
@@ -349,7 +328,6 @@ module Metanorma
         # (figures, tables, formulas) as AsciiDoc blocks. The directive
         # shape is +glossarist::render_<kind>[dataset]+.
         def process_non_verbal(liquid_doc, match)
-          @seen_glossarist = true
           kind = :"#{match[1]}"
           dataset_name = match[2].strip
           collection = @registry.non_verbal_collection(dataset_name, kind)

@@ -94,10 +94,16 @@ RSpec.describe Metanorma::Plugin::Glossarist::LegacyConceptStreams do
         {% endfor -%}
         ----
       TEXT
-      xml = metanorma_convert(input)
+      document = Metanorma::Plugin::Glossarist::Model::Document.new(
+        attributes: { "docfile" => "test.adoc" },
+      )
+      output = Metanorma::Plugin::Glossarist::Model::Source.new(document)
+        .process(input)
 
-      expect(xml).to include("absorption, atmospheric / absorption atmosphérique")
-      expect(xml).to include("advection / advection")
+      expect(output).to include(
+        "absorption, atmospheric / absorption atmosphérique",
+      )
+      expect(output).to include("advection / advection")
     end
   end
 end

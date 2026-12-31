@@ -14,8 +14,6 @@ module Metanorma
       autoload :ConceptFilter, "metanorma/plugin/glossarist/concept_filter"
       autoload :ConceptPathResolver,
                "metanorma/plugin/glossarist/concept_path_resolver"
-      autoload :DatasetPreprocessor,
-               "metanorma/plugin/glossarist/dataset_preprocessor"
       autoload :DatasetRegistry, "metanorma/plugin/glossarist/dataset_registry"
       autoload :Document, "metanorma/plugin/glossarist/document"
       autoload :DocumentCitations,

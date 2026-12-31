@@ -33,19 +33,21 @@ RSpec.describe "Bibliography scope" do
     end
   end
 
-  describe Metanorma::Plugin::Glossarist::DatasetPreprocessor do
-    let(:preprocessor) { described_class.new }
-    let(:document) { Asciidoctor::Document.new }
+  describe Metanorma::Plugin::Glossarist::SourceProcessor do
+    let(:preprocessor) { described_class.new(document) }
+    let(:document) do
+      Metanorma::Plugin::Glossarist::Model::Document.new(attributes: {})
+    end
 
     it "render_bibliography emits entries only for rendered concepts" do
-      reader = Asciidoctor::Reader.new <<~ADOC
+      input = <<~ADOC
         :glossarist-dataset: ds1:./spec/fixtures/dataset-glossarist-v3
         == Section
         glossarist::import[ds1, tag=test-domain]
         glossarist::render_bibliography[ds1]
       ADOC
 
-      result = preprocessor.process(document, reader).source
+      result = preprocessor.process(input)
 
       bib_lines = result.lines.select { |l| l.include?("[[[") }
       bib_anchors = bib_lines.filter_map { |l| l[/\[\[\[([^,]+)/, 1] }
@@ -54,14 +56,14 @@ RSpec.describe "Bibliography scope" do
     end
 
     it "render_bibliography includes all entries when all concepts rendered" do
-      reader = Asciidoctor::Reader.new <<~ADOC
+      input = <<~ADOC
         :glossarist-dataset: ds1:./spec/fixtures/dataset-glossarist-v3
         == Section
         glossarist::import[ds1]
         glossarist::render_bibliography[ds1]
       ADOC
 
-      result = preprocessor.process(document, reader).source
+      result = preprocessor.process(input)
 
       bib_lines = result.lines.select { |l| l.include?("[[[") }
       bib_anchors = bib_lines.filter_map { |l| l[/\[\[\[([^,]+)/, 1] }
@@ -70,7 +72,7 @@ RSpec.describe "Bibliography scope" do
     end
 
     it "render_bibliography skips entries already manually defined in document" do
-      reader = Asciidoctor::Reader.new <<~ADOC
+      input = <<~ADOC
         :glossarist-dataset: ds1:./spec/fixtures/dataset-glossarist-v3
         == Section
         glossarist::import[ds1]
@@ -80,7 +82,7 @@ RSpec.describe "Bibliography scope" do
         glossarist::render_bibliography[ds1]
       ADOC
 
-      result = preprocessor.process(document, reader).source
+      result = preprocessor.process(input)
 
       bib_lines = result.lines.select { |l| l.include?("[[[") }
       bib_anchors = bib_lines.filter_map { |l| l[/\[\[\[([^,]+)/, 1] }
