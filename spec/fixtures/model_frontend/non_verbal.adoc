@@ -1,0 +1,14 @@
+= Model Frontend Non-Verbal
+:docnumber: 8
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v3
+
+== Figures
+glossarist::render_figures[ds]
+
+== Tables
+glossarist::render_tables[ds]
+
+== Formulas
+glossarist::render_formulas[ds]

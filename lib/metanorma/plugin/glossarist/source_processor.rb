@@ -1,69 +1,63 @@
 # frozen_string_literal: true
 
-require "asciidoctor/reader"
-
 module Metanorma
   module Plugin
     module Glossarist
-      class DatasetPreprocessor < Asciidoctor::Extensions::Preprocessor
+      # Line-oriented source preprocessing for the model front end.
+      #
+      # The Ceradoc before_parse hook drives it through ModelHook (which
+      # supplies a Model::Document and the source text). Nothing in this
+      # class depends on Asciidoctor: it reads only the document attributes
+      # and path resolver that the document context exposes.
+      class SourceProcessor
         DATASET_ATTR_REGEX = /^:glossarist-dataset:\s*(.*?)$/m
         IMPORT_REGEX = /^glossarist::import\[(.*?)\]$/m
         IMPORT_SECTIONS_REGEX = /^glossarist::import_sections\[(.*?)\]$/m
         RENDER_REGEX = /^glossarist::render\[(.*?)\]$/m
         BLOCK_REGEX = /^\[glossarist,(.+?),(.+?)\]$/m
         BIBLIOGRAPHY_REGEX = /^glossarist::render_bibliography\[(.*?)\]$/m
-        BIBLIOGRAPHY_ENTRY_REGEX = /^glossarist::render_bibliography_entry\[(.*?)\]$/m
-        NON_VERBAL_REGEX = /^glossarist::render_(figures|tables|formulas)\[(.*?)\]$/m
+        BIBLIOGRAPHY_ENTRY_REGEX =
+          /^glossarist::render_bibliography_entry\[(.*?)\]$/m
+        NON_VERBAL_REGEX =
+          /^glossarist::render_(figures|tables|formulas)\[(.*?)\]$/m
 
         BIB_ANCHOR_REGEX = /^\*\s*\[\[\[([^,]+)/
 
-        # Asciidoctor reads the processor's class-level config on every
-        # instantiation, and creates it on first read. A worker Ractor may
-        # neither create nor read an unshareable class ivar, so pin it
-        # shareable here, when this file loads in the main Ractor — a host
-        # that seals before this class is first referenced would otherwise
-        # leave it to the first worker to create.
-        Ractor.make_shareable(config)
+        RENDER_OPTIONS = %w[anchor-prefix].freeze
 
-        def initialize(config = {})
-          super
-          @config = config
-        end
+        attr_reader :file_system
 
-        def process(document, reader)
-          input_lines = reader.lines.to_enum
-          @config[:file_system] = relative_file_path(document, "")
+        def initialize(document)
+          @document = document
+          @file_system = relative_file_path(document, "")
           @registry = DatasetRegistry.new
           @renderer = TemplateRenderer.new(
-            file_system: @config[:file_system],
+            file_system: @file_system,
             document_citations: @registry.document_citations,
           )
           @rendered_concepts = []
           @title_depth = 2
           @existing_bib_anchors = []
-          @seen_glossarist = false
-
-          processed_doc = prepare_document(document, input_lines)
-          log(document, processed_doc.to_s) if @seen_glossarist
-          Asciidoctor::PreprocessorReader.new(document,
-                                              processed_doc.to_s.split("\n"))
         end
 
-        protected
+        # Expands the directives in +text+ (one document or include file),
+        # returning the processed source text. Processor state persists
+        # across calls so a source parse's includes share the registered
+        # datasets, rendered concepts, heading depth and bibliography
+        # anchors of the document.
+        def process(text)
+          output = prepare_document(text.lines(chomp: true).to_enum).to_s
+          return output unless text.end_with?("\n") && !output.empty? &&
+            !output.end_with?("\n")
 
-        def log(doc, text)
-          File.open("#{doc.attr('docfile')}.glossarist.log.txt",
-                    "w:UTF-8") do |f|
-            f.write(text)
-          end
+          "#{output}\n"
         end
 
         private
 
-        def prepare_document(document, input_lines, end_mark = nil,
-                             skip_dataset: false)
+        def prepare_document(input_lines, end_mark = nil, skip_dataset: false)
           liquid_doc = Document.new
-          liquid_doc.file_system = @config[:file_system]
+          liquid_doc.file_system = @file_system
           liquid_doc.registry = @registry
 
           loop do
@@ -71,17 +65,17 @@ module Metanorma
             break if end_mark && current_line == end_mark
 
             unless skip_dataset && current_line.start_with?(":glossarist-dataset:")
-              process_line(document, input_lines, current_line, liquid_doc)
+              process_line(input_lines, current_line, liquid_doc)
             end
           end
 
           liquid_doc
         end
 
-        def process_line(document, input_lines, current_line, liquid_doc)
+        def process_line(input_lines, current_line, liquid_doc)
           handler = directive_handler(current_line)
           if handler
-            handler.call(document, input_lines, liquid_doc)
+            handler.call(input_lines, liquid_doc)
           else
             handle_plain_line(current_line, liquid_doc)
           end
@@ -92,21 +86,21 @@ module Metanorma
         # block) lets us add a new directive by appending one entry.
         def directive_handler(line)
           if (m = line.match(DATASET_ATTR_REGEX))
-            ->(doc, lines, ldoc) { process_dataset_tag(doc, lines, ldoc, m) }
+            ->(lines, ldoc) { process_dataset_tag(lines, ldoc, m) }
           elsif (m = line.match(RENDER_REGEX))
-            ->(_, _, ldoc) { process_render_tag(ldoc, m) }
+            ->(_, ldoc) { process_render_tag(ldoc, m) }
           elsif (m = line.match(IMPORT_SECTIONS_REGEX))
-            ->(doc, _, ldoc) { process_import_sections_tag(doc, ldoc, m) }
+            ->(_, ldoc) { process_import_sections_tag(ldoc, m) }
           elsif (m = line.match(IMPORT_REGEX))
-            ->(_, _, ldoc) { process_import_tag(ldoc, m) }
+            ->(_, ldoc) { process_import_tag(ldoc, m) }
           elsif (m = line.match(BIBLIOGRAPHY_REGEX))
-            ->(doc, _, ldoc) { process_bibliography(doc, ldoc, m) }
+            ->(_, ldoc) { process_bibliography(ldoc, m) }
           elsif (m = line.match(BIBLIOGRAPHY_ENTRY_REGEX))
-            ->(doc, _, ldoc) { process_bibliography_entry(doc, ldoc, m) }
+            ->(_, ldoc) { process_bibliography_entry(ldoc, m) }
           elsif (m = line.match(NON_VERBAL_REGEX))
-            ->(_, _, ldoc) { process_non_verbal(ldoc, m) }
+            ->(_, ldoc) { process_non_verbal(ldoc, m) }
           elsif (m = line.match(BLOCK_REGEX))
-            ->(doc, lines, ldoc) { process_glossarist_block(doc, ldoc, lines, m) }
+            ->(lines, ldoc) { process_glossarist_block(ldoc, lines, m) }
           end
         end
 
@@ -120,20 +114,18 @@ module Metanorma
           liquid_doc.add_raw(current_line)
         end
 
-        def process_dataset_tag(document, input_lines, liquid_doc, match)
-          @seen_glossarist = true
-          @registry.register(document, match[1])
-          liquid_doc.add_raw(prepare_document(document, input_lines).to_s)
+        def process_dataset_tag(input_lines, liquid_doc, match)
+          @registry.register(@document, match[1])
+          liquid_doc.add_raw(prepare_document(input_lines).to_s)
         end
 
-        def process_glossarist_block(document, liquid_doc, input_lines, match)
-          @seen_glossarist = true
+        def process_glossarist_block(liquid_doc, input_lines, match)
           end_mark = input_lines.next
 
-          params, template = prepare_glossarist_block_params(document, match)
+          params, template = prepare_glossarist_block_params(match)
           section = <<~SECTION.strip
             {% with_glossarist_context #{params} %}
-            #{prepare_document(document, input_lines, end_mark, skip_dataset: true)}
+            #{prepare_document(input_lines, end_mark, skip_dataset: true)}
             {% endwith_glossarist_context %}
           SECTION
 
@@ -144,8 +136,8 @@ module Metanorma
           end
         end
 
-        def prepare_glossarist_block_params(document, match)
-          path = get_context_path(document, match[1])
+        def prepare_glossarist_block_params(match)
+          path = get_context_path(match[1])
           matched_arr = match[2].split(",").map(&:strip)
           context_name = matched_arr.last
 
@@ -157,7 +149,7 @@ module Metanorma
               filters = item.delete_prefix("filter=").strip
               params << filters
             elsif item.start_with?("template=")
-              template = relative_file_path(document,
+              template = relative_file_path(@document,
                                             item.delete_prefix("template=").strip)
             end
           end
@@ -165,12 +157,11 @@ module Metanorma
           [params.join(";"), template]
         end
 
-        def get_context_path(document, key)
-          @registry.context_path(key) || relative_file_path(document, key)
+        def get_context_path(key)
+          @registry.context_path(key) || relative_file_path(@document, key)
         end
 
         def process_render_tag(liquid_doc, match)
-          @seen_glossarist = true
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           concept_name = matches[1]
@@ -188,10 +179,7 @@ module Metanorma
           liquid_doc.add_raw("\n#{rendered}")
         end
 
-        RENDER_OPTIONS = %w[anchor-prefix].freeze
-
         def process_import_tag(liquid_doc, match)
-          @seen_glossarist = true
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           options = parse_options(matches[1..])
@@ -211,8 +199,7 @@ module Metanorma
           liquid_doc.add_raw("\n#{rendered}")
         end
 
-        def process_import_sections_tag(_document, liquid_doc, match)
-          @seen_glossarist = true
+        def process_import_sections_tag(liquid_doc, match)
           matches = match[1].split(",").map(&:strip)
           context_name = matches[0]
           options = parse_options(matches[1..])
@@ -304,12 +291,11 @@ module Metanorma
           NonVerbalRenderer.new(collections: collections)
         end
 
-        def process_bibliography(document, liquid_doc, match)
-          @seen_glossarist = true
+        def process_bibliography(liquid_doc, match)
           dataset_name = match[1].strip
           concepts = if @rendered_concepts.empty?
                        @registry.resolve_dataset(
-                         document, dataset_name
+                         @document, dataset_name
                        )
                      else
                        @rendered_concepts
@@ -324,10 +310,9 @@ module Metanorma
           liquid_doc.add_raw(renderer.render_all(concepts))
         end
 
-        def process_bibliography_entry(document, liquid_doc, match)
-          @seen_glossarist = true
+        def process_bibliography_entry(liquid_doc, match)
           dataset_name, concept_name = match[1].split(",").map(&:strip)
-          concept = @registry.find_concept(dataset_name, concept_name, document)
+          concept = @registry.find_concept(dataset_name, concept_name, @document)
           return unless concept
 
           renderer = BibliographyRenderer.new(
@@ -343,7 +328,6 @@ module Metanorma
         # (figures, tables, formulas) as AsciiDoc blocks. The directive
         # shape is +glossarist::render_<kind>[dataset]+.
         def process_non_verbal(liquid_doc, match)
-          @seen_glossarist = true
           kind = :"#{match[1]}"
           dataset_name = match[2].strip
           collection = @registry.non_verbal_collection(dataset_name, kind)

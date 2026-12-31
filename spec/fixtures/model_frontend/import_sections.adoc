@@ -1,0 +1,8 @@
+= Model Frontend Import Sections
+:docnumber: 3
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v3
+
+== Terms
+glossarist::import_sections[ds]

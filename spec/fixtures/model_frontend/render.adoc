@@ -1,0 +1,11 @@
+= Model Frontend Render
+:docnumber: 1
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v2
+
+== Scope
+Test scope.
+
+== Terms and definitions
+glossarist::render[ds, entity]

@@ -1,0 +1,10 @@
+= Model Frontend Block Template
+:docnumber: 5
+:copyright-year: 2026
+:copyright-holder: Test
+
+== Terms and definitions
+[glossarist,../dataset-glossarist-v2,filter='group=foo;sort_by=term',template=./templates,concepts]
+----
+{% for concept in concepts %}{% render 'greeting', concept: concept %}{% endfor %}
+----

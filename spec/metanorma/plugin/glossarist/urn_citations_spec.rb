@@ -50,17 +50,20 @@ RSpec.describe "glossarist::import_sections on a register-less dataset" do
   end
 
   it "renders every concept section and resolves urn citations" do
-    xml = metanorma_convert(input)
+    document = Metanorma::Plugin::Glossarist::Model::Document.new(
+      attributes: { "docfile" => "test.adoc" },
+    )
+    output = Metanorma::Plugin::Glossarist::Model::Source.new(document)
+      .process(input)
 
     # Auto-derived sections render all three concepts
-    expect(xml).to include("concept1")
-    expect(xml).to include("concept2")
-    expect(xml).to include("concept3")
+    expect(output).to include("concept1")
+    expect(output).to include("concept2")
+    expect(output).to include("concept3")
 
     # The urn citation resolves to an xref on the target concept's
-    # rendered anchor, not a raw urn or an errormsg
-    expect(xml).to include('target="a.concept2"')
-    expect(xml).not_to include("urn:example:term:")
-    expect(xml).not_to include("errormsg")
+    # rendered anchor, not a raw urn
+    expect(output).to include("<<a.concept2,concept 2>>")
+    expect(output).not_to include("urn:example:term:")
   end
 end

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "metanorma/plugin/glossarist/version"
-require "metanorma-utils"
 require "glossarist"
 
 module Metanorma
@@ -15,8 +14,6 @@ module Metanorma
       autoload :ConceptFilter, "metanorma/plugin/glossarist/concept_filter"
       autoload :ConceptPathResolver,
                "metanorma/plugin/glossarist/concept_path_resolver"
-      autoload :DatasetPreprocessor,
-               "metanorma/plugin/glossarist/dataset_preprocessor"
       autoload :DatasetRegistry, "metanorma/plugin/glossarist/dataset_registry"
       autoload :Document, "metanorma/plugin/glossarist/document"
       autoload :DocumentCitations,
@@ -40,6 +37,7 @@ module Metanorma
       autoload :SectionMembership,
                "metanorma/plugin/glossarist/section_membership"
       autoload :SectionRenderer, "metanorma/plugin/glossarist/section_renderer"
+      autoload :SourceProcessor, "metanorma/plugin/glossarist/source_processor"
       autoload :TemplateRenderer,
                "metanorma/plugin/glossarist/template_renderer"
     end
@@ -65,3 +63,5 @@ Metanorma::Plugin::Glossarist::Liquid::PluginEnvironment
 Metanorma::Plugin::Glossarist::Liquid::ManagedConceptDrop
 Metanorma::Plugin::Glossarist::Liquid::ManagedConceptDataDrop
 Metanorma::Plugin::Glossarist::Liquid::LocalizationCollectionDrop
+
+require_relative "metanorma/plugin/glossarist/model_hook"

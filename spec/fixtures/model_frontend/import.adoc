@@ -1,0 +1,8 @@
+= Model Frontend Import
+:docnumber: 2
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v2
+
+== Terms and definitions
+glossarist::import[ds]

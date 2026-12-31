@@ -87,13 +87,16 @@ RSpec.describe Metanorma::Plugin::Glossarist::Liquid::PluginEnvironment do
     )
   end
 
-  it "instantiates the preprocessor in a non-main Ractor" do
+  it "runs the model-front-end source processor in a non-main Ractor" do
     result = in_child_ractor(
       nil,
-      "Metanorma::Plugin::Glossarist::DatasetPreprocessor.new.class.name",
+      "document = Metanorma::Plugin::Glossarist::Model::Document" \
+      ".new(attributes: { \"docfile\" => \"test.adoc\" }); " \
+      "Metanorma::Plugin::Glossarist::Model::Source.new(document)" \
+      ".process(\"== Scope\\nPlain text.\\n\").inspect",
     )
 
-    expect(result).to eq("Metanorma::Plugin::Glossarist::DatasetPreprocessor")
+    expect(result).to include("Plain text.")
   end
 
   it "keeps the plugin's environment per Ractor" do

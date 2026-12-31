@@ -1,0 +1,9 @@
+= Model Frontend Render Bibliography
+:docnumber: 6
+:copyright-year: 2026
+:copyright-holder: Test
+:glossarist-dataset: ds:../dataset-glossarist-v2
+
+[bibliography]
+== Bibliography
+glossarist::render_bibliography[ds]

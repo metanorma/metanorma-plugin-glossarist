@@ -25,7 +25,6 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
-  spec.add_dependency "asciidoctor"
   spec.add_dependency "glossarist", "~> 2.14"
   spec.add_dependency "liquid", "~> 5.14"
   spec.add_dependency "metanorma", "~> 3.6.0"
